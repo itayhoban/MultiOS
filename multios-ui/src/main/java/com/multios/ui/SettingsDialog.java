@@ -31,14 +31,14 @@ final class SettingsDialog {
         dialog.initOwner(owner);
         dialog.setTitle("Settings");
         dialog.setHeaderText("Runtime Vault");
-        dialog.getDialogPane().getStyleClass().add("dialog-pane");
-        dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+        UiTheme.apply(dialog, owner);
 
         TextField vaultField = new TextField(engine.getRuntimeVaultDir().toString());
         vaultField.setEditable(false);
         HBox.setHgrow(vaultField, Priority.ALWAYS);
 
         Button browseButton = new Button("Browse…");
+        browseButton.getStyleClass().add("ghost");
         browseButton.setOnAction(event -> {
             DirectoryChooser chooser = new DirectoryChooser();
             chooser.setTitle("Select Runtime Vault Folder");
@@ -59,7 +59,10 @@ final class SettingsDialog {
         grid.setHgap(10);
         grid.setVgap(10);
         grid.setPadding(new Insets(16));
-        grid.add(new Label("Runtime Vault folder"), 0, 0);
+        Label vaultLabel = new Label("Runtime Vault folder");
+        vaultLabel.getStyleClass().add("form-label");
+        grid.getStyleClass().add("form-grid");
+        grid.add(vaultLabel, 0, 0);
         grid.add(new HBox(8, vaultField, browseButton), 0, 1);
 
         dialog.getDialogPane().setContent(grid);
@@ -67,6 +70,8 @@ final class SettingsDialog {
 
         Button okButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         okButton.getStyleClass().add("primary");
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancelButton.getStyleClass().add("ghost");
 
         dialog.showAndWait().ifPresent(result -> {
             if (result.getButtonData() == ButtonBar.ButtonData.OK_DONE) {
@@ -76,6 +81,7 @@ final class SettingsDialog {
                 } catch (RuntimeException ex) {
                     Alert alert = new Alert(Alert.AlertType.ERROR);
                     alert.initOwner(owner);
+                    UiTheme.apply(alert, owner);
                     alert.setTitle("Settings Error");
                     alert.setHeaderText("Could not save Runtime Vault path");
                     alert.setContentText(ex.getMessage());

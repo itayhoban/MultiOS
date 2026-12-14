@@ -43,6 +43,7 @@ final class AddSoftwareDialog {
         if (platforms.isEmpty()) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.initOwner(owner);
+            UiTheme.apply(alert, owner);
             alert.setTitle("No Plugins");
             alert.setHeaderText("No platform plugins are registered");
             alert.setContentText("Ensure plugin modules are on the runtime classpath.");
@@ -54,8 +55,7 @@ final class AddSoftwareDialog {
         dialog.initOwner(owner);
         dialog.setTitle("Add Software");
         dialog.setHeaderText("Register software from a local folder");
-        dialog.getDialogPane().getStyleClass().add("dialog-pane");
-        dialog.getDialogPane().getStylesheets().addAll(owner.getScene().getStylesheets());
+        UiTheme.apply(dialog, owner);
 
         TextField folderField = new TextField();
         folderField.setPromptText("Select software folder…");
@@ -112,6 +112,7 @@ final class AddSoftwareDialog {
         });
 
         Button browseFolderButton = new Button("Browse…");
+        browseFolderButton.getStyleClass().add("ghost");
         browseFolderButton.setOnAction(event -> {
             DirectoryChooser chooser = new DirectoryChooser();
             chooser.setTitle("Select Software Folder");
@@ -128,6 +129,7 @@ final class AddSoftwareDialog {
         });
 
         Button browseEntryButton = new Button("Browse file…");
+        browseEntryButton.getStyleClass().add("ghost");
         browseEntryButton.setOnAction(event -> {
             FileChooser chooser = new FileChooser();
             chooser.setTitle("Select Entry Point");
@@ -159,13 +161,14 @@ final class AddSoftwareDialog {
         grid.setVgap(12);
         grid.setPadding(new Insets(16));
 
-        grid.add(new Label("Folder"), 0, 0);
+        grid.getStyleClass().add("form-grid");
+        grid.add(formLabel("Folder"), 0, 0);
         grid.add(new HBox(8, folderField, browseFolderButton), 0, 1);
-        grid.add(new Label("Platform"), 0, 2);
+        grid.add(formLabel("Platform"), 0, 2);
         grid.add(platformCombo, 0, 3);
-        grid.add(new Label("Entry point"), 0, 4);
+        grid.add(formLabel("Entry point"), 0, 4);
         grid.add(new HBox(8, entryPointCombo, browseEntryButton), 0, 5);
-        grid.add(new Label("Display name"), 0, 6);
+        grid.add(formLabel("Display name"), 0, 6);
         grid.add(displayNameField, 0, 7);
 
         GridPane.setHgrow(folderField, Priority.ALWAYS);
@@ -180,12 +183,15 @@ final class AddSoftwareDialog {
         Button saveButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.OK);
         saveButton.setText("Save");
         saveButton.getStyleClass().add("primary");
+        Button cancelButton = (Button) dialog.getDialogPane().lookupButton(ButtonType.CANCEL);
+        cancelButton.getStyleClass().add("ghost");
         saveButton.addEventFilter(javafx.event.ActionEvent.ACTION, event -> {
             String validationError = validate(folderField, platformCombo, entryPointCombo, displayNameField);
             if (validationError != null) {
                 event.consume();
                 Alert alert = new Alert(Alert.AlertType.WARNING);
                 alert.initOwner(owner);
+                UiTheme.apply(alert, owner);
                 alert.setTitle("Missing Information");
                 alert.setHeaderText("Cannot save software entry");
                 alert.setContentText(validationError);
@@ -228,6 +234,12 @@ final class AddSoftwareDialog {
         } else {
             entryPointCombo.getSelectionModel().clearSelection();
         }
+    }
+
+    private static Label formLabel(String text) {
+        Label label = new Label(text);
+        label.getStyleClass().add("form-label");
+        return label;
     }
 
     private static Path folderPathOrNull(String text) {
